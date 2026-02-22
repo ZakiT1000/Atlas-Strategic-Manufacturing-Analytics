@@ -1,0 +1,11 @@
+product_id,product_name,category,std_material_qty,std_price,std_labor_hours,std_labor_rate
+1,Meter M8,Heavy Machinery,28.42,57.56,8.31,23.36
+2,Switch S5,Heavy Machinery,19.96,125.35,5.37,16.92
+3,Meter M8,Electronics,39.56,106.33,5.67,15.98
+4,Switch S5,Electronics,13.94,117.51,9.84,18.26
+5,Battery B4,Electronics,33.43,168.69,9.51,22.33
+6,Valve V2,Electronics,31.84,70.5,9.34,23.32
+7,Meter M8,Electronics,27.66,148.95,2.88,19.89
+8,Chassis X0,Heavy Machinery,16.56,185.84,2.19,16.31
+9,Transformer T7,Heavy Machinery,20.96,119.78,5.79,21.05
+10,Relay R6,Heavy Machinery,19.33,94.7,7.16,19.74

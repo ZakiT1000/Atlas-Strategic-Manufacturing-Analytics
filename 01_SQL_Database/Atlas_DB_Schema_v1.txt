@@ -1,0 +1,74 @@
+/* ==========================================================================
+   PROJECT: ATLAS MANUFACTURING INTELLIGENCE SUITE
+   FILE:    db_schema_and_logic.sql
+   AUTHOR:  Muhammad Zikriya Tayyab
+   DATE:    February 2026
+   
+   DESCRIPTION:
+   This script defines the database architecture for the Atlas Costing System.
+   It includes:
+   1. DDL for Dimension and Fact tables (Star Schema).
+   2. Foreign Key constraints for Referential Integrity.
+   3. Analytical View for Real-time Variance Calculation (CMA Logic).
+   ========================================================================== */
+
+-- --------------------------------------------------------------------------
+-- 1. DIMENSION TABLE: PRODUCT MASTER
+-- --------------------------------------------------------------------------
+-- Drops table if it exists to allow for clean re-runs
+DROP TABLE IF EXISTS dim_products CASCADE;
+
+CREATE TABLE dim_products (
+    product_id INT PRIMARY KEY,         -- Unique ID for every product
+    product_name VARCHAR(100),          -- Descriptive Name (e.g., Pump P1)
+    category VARCHAR(50),               -- Strategic Category (Electronics vs Heavy)
+    std_material_qty DECIMAL(10,2),     -- Standard BOM Quantity
+    std_price DECIMAL(10,2),            -- Standard Cost per Unit
+    std_labor_hours DECIMAL(10,2),      -- Standard Time allowed
+    std_labor_rate DECIMAL(10,2)        -- Standard Labor Rate/Hour
+);
+
+-- --------------------------------------------------------------------------
+-- 2. FACT TABLE: PRODUCTION LOGS
+-- --------------------------------------------------------------------------
+DROP TABLE IF EXISTS fact_production CASCADE;
+
+CREATE TABLE fact_production (
+    run_id INT PRIMARY KEY,             -- Unique Production Run ID
+    prod_date DATE,                     -- Date of manufacturing
+    product_id INT,                     -- Link to Product Master
+    actual_material_qty DECIMAL(10,2),  -- Actual Material Used
+    actual_price DECIMAL(10,2),         -- Actual Purchase Price
+    actual_labor_hours DECIMAL(10,2),   -- Actual Time Taken
+    actual_labor_rate DECIMAL(10,2),    -- Actual Labor Rate Paid
+    
+    -- Foreign Key Constraint ensures Data Integrity
+    CONSTRAINT fk_product FOREIGN KEY(product_id) REFERENCES dim_products(product_id)
+);
+
+-- --------------------------------------------------------------------------
+-- 3. ANALYTICAL LAYER: VARIANCE VIEW
+-- --------------------------------------------------------------------------
+-- Automates the calculation of CMA Variances (Price, Usage, Efficiency)
+
+CREATE OR REPLACE VIEW vw_variance_analysis AS
+SELECT 
+    f.prod_date,
+    p.product_name,
+    p.category,
+    
+    -- Material Price Variance: (Std Price - Actual Price) * Actual Qty
+    ROUND(((p.std_price - f.actual_price) * f.actual_material_qty), 2) AS mat_price_variance,
+
+    -- Material Usage Variance: (Std Qty - Actual Qty) * Std Price
+    ROUND(((p.std_material_qty - f.actual_material_qty) * p.std_price), 2) AS mat_usage_variance,
+
+    -- Labor Efficiency Variance: (Std Hours - Actual Hours) * Std Rate
+    ROUND(((p.std_labor_hours - f.actual_labor_hours) * p.std_labor_rate), 2) AS labor_efficiency_variance
+
+FROM fact_production f
+JOIN dim_products p ON f.product_id = p.product_id;
+
+/* ==========================================================================
+   END OF SCRIPT
+   ========================================================================== */
